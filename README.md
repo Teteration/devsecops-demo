@@ -31,7 +31,7 @@ CI repeats the important checks because local hooks can be skipped.
 
 `.gitlab-ci.yml` runs lint and unit tests, Gitleaks history/worktree detection, Semgrep SAST, Trivy dependency/filesystem scan and CycloneDX SBOM generation, Checkov Dockerfile checks, and Docker image build plus Trivy image scan. DAST is temporarily disabled to keep the initial pipeline fast; it can be added later as a separate, controlled OWASP ZAP job against this demo application.
 
-The image build uses Docker-in-Docker and therefore requires a Linux GitLab Runner configured to permit it. This job might not run on every shared runner configuration. Scanner JSON and test reports are retained as CI artifacts. GitLab's built-in vulnerability dashboard/report presentation can depend on subscription tier; the scanners themselves run as regular CI jobs.
+The image build uses Docker-in-Docker and therefore requires a Linux GitLab Runner configured to permit it. `build_image` always builds the image and saves `image.tar` as a short-lived artifact for scanning. `publish_image` loads that artifact, authenticates with GitLab's predefined CI registry credentials, and pushes the commit-SHA tag; it is created only on the default branch. Publishing happens in the package stage before the later container scan, so a failing scan does not remove the already-pushed tag. This ordering is intentional for the current demo and can be tightened when the security-gate policy is designed. This setup still requires a runner that supports Docker-in-Docker. Scanner JSON and test reports are retained as CI artifacts. GitLab's built-in vulnerability dashboard/report presentation can depend on subscription tier; the scanners themselves run as regular CI jobs.
 
 ## Scope and next steps
 
