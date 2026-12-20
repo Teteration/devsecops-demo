@@ -5,7 +5,7 @@ from fastapi import FastAPI
 app = FastAPI(
     title="DevSecOps Demo API",
     version="0.1.0",
-    description="A deliberately small API for demonstrating Secure SDLC controls.",
+    description="A deliberately small API for demonstrating Secure SDLC control.",
 )
 
 
