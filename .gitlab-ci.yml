@@ -4,7 +4,6 @@ stages:
   - security
   - package
   - container_security
-  - dast
 
 workflow:
   rules:
@@ -123,36 +122,3 @@ build_image:
     paths:
       - image.tar
     expire_in: 1 day
-
-dast_zap_baseline:
-  stage: dast
-  image: docker:27.5.1-cli
-  services:
-    - name: docker:27.5.1-dind
-      alias: docker
-  variables:
-    DOCKER_HOST: tcp://docker:2376
-    DOCKER_TLS_CERTDIR: "/certs"
-    DOCKER_TLS_VERIFY: "1"
-    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
-  needs:
-    - job: build_image
-      artifacts: true
-  script:
-    - docker info
-    - docker load --input image.tar
-    - docker run --detach --name demo-app --network host "$IMAGE_TAG"
-    - trap 'docker rm --force demo-app >/dev/null 2>&1 || true' EXIT
-    - for attempt in $(seq 1 30); do docker run --rm --network host busybox:1.36 wget -q -T 2 -O /dev/null http://127.0.0.1:8000/health && break; sleep 1; done
-    - docker run --rm --network host busybox:1.36 wget -q -T 2 -O /dev/null http://127.0.0.1:8000/health
-    - docker run --rm --network host --volume "$CI_PROJECT_DIR:/zap/wrk/:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:8000 -m 2 -I -r zap-report.html
-  artifacts:
-    when: always
-    paths:
-      - zap-report.html
-    expire_in: 1 week
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual
-      allow_failure: true

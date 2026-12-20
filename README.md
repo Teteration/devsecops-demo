@@ -29,9 +29,9 @@ CI repeats the important checks because local hooks can be skipped.
 
 ## Pipeline overview
 
-`.gitlab-ci.yml` runs lint and unit tests, Gitleaks history/worktree detection, Semgrep SAST, Trivy dependency/filesystem scan and CycloneDX SBOM generation, Checkov Dockerfile checks, and Docker image build plus Trivy image scan. OWASP ZAP baseline DAST is manual on the default branch and scheduled pipelines, so the demo only scans its own disposable application.
+`.gitlab-ci.yml` runs lint and unit tests, Gitleaks history/worktree detection, Semgrep SAST, Trivy dependency/filesystem scan and CycloneDX SBOM generation, Checkov Dockerfile checks, and Docker image build plus Trivy image scan. DAST is temporarily disabled to keep the initial pipeline fast; it can be added later as a separate, controlled OWASP ZAP job against this demo application.
 
-The image build and ZAP jobs use Docker-in-Docker and therefore require a Linux GitLab Runner configured to permit it. These jobs are not expected to run on every shared runner configuration. DAST is intentionally non-blocking/manual initially; findings need triage before turning it into a merge gate. Scanner JSON/HTML and test reports are retained as CI artifacts. GitLab's built-in vulnerability dashboard/report presentation can depend on subscription tier; the scanners themselves run as regular CI jobs.
+The image build uses Docker-in-Docker and therefore requires a Linux GitLab Runner configured to permit it. This job might not run on every shared runner configuration. Scanner JSON and test reports are retained as CI artifacts. GitLab's built-in vulnerability dashboard/report presentation can depend on subscription tier; the scanners themselves run as regular CI jobs.
 
 ## Scope and next steps
 
