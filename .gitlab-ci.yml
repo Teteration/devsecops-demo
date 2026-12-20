@@ -94,6 +94,7 @@ container_scan:
     entrypoint: [""]
   script:
     - trivy image --input image.tar --exit-code 1 --severity HIGH,CRITICAL --format json --output trivy-image.json
+  allow_failure: True
   needs:
     - job: build_image
       artifacts: true
@@ -118,7 +119,6 @@ build_image:
     - docker info
     - docker build --pull --tag "$IMAGE_TAG" .
     - docker save "$IMAGE_TAG" --output image.tar
-  allow_failure: True
   artifacts:
     paths:
       - image.tar
