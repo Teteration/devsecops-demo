@@ -35,7 +35,7 @@ unit_tests:
   script:
     - pip install --requirement requirements-dev.txt
     - mkdir -p reports
-    - pytest --junitxml=reports/junit.xml
+    - python -m pytest --junitxml=reports/junit.xml
   artifacts:
     when: always
     reports:
