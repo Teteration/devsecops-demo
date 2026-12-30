@@ -131,19 +131,9 @@ jobs:
       - name: Build candidate image
         run: docker build --tag "${{ steps.image.outputs.image }}:${{ github.sha }}" .
       - name: Scan candidate image
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: ${{ steps.image.outputs.image }}:${{ github.sha }}
-          format: table
-          severity: HIGH,CRITICAL
-          exit-code: '0'
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.60.0 image --format table --severity HIGH,CRITICAL --exit-code 0 "${{ steps.image.outputs.image }}:${{ github.sha }}"
       - name: Generate image SBOM
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: ${{ steps.image.outputs.image }}:${{ github.sha }}
-          format: cyclonedx
-          output: image-sbom.cdx.json
-          scan-type: image
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/out" aquasec/trivy:0.60.0 image --format cyclonedx --output /out/image-sbom.cdx.json "${{ steps.image.outputs.image }}:${{ github.sha }}"
       - name: Upload image SBOM
         if: always()
         uses: actions/upload-artifact@v4
