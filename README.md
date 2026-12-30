@@ -1,6 +1,6 @@
 # DevSecOps Demo
 
-A small FastAPI service for demonstrating a practical, GitLab-first Secure SDLC pipeline. This is an isolated demo project; do not add production credentials or real customer data.
+A small FastAPI service for demonstrating a practical GitHub Actions Secure SDLC pipeline. This is an isolated demo project; do not add production credentials or real customer data.
 
 ## Local development
 
@@ -29,9 +29,10 @@ CI repeats the important checks because local hooks can be skipped.
 
 ## Pipeline overview
 
-`.gitlab-ci.yml` runs lint and unit tests, Gitleaks history/worktree detection, Semgrep SAST, Trivy dependency/filesystem scan and CycloneDX SBOM generation, Checkov Dockerfile checks, and Docker image build plus Trivy image scan. DAST is temporarily disabled to keep the initial pipeline fast; it can be added later as a separate, controlled OWASP ZAP job against this demo application.
+`.github/workflows/ci.yml` runs lint and unit tests, Gitleaks history scanning, Semgrep SAST, Trivy dependency/filesystem scan and CycloneDX SBOM generation, Checkov Dockerfile checks, and Docker image build plus Trivy image scan. The optional OWASP ZAP Baseline DAST job runs manually via `workflow_dispatch`.
 
-The image build uses Docker-in-Docker and therefore requires a Linux GitLab Runner configured to permit it. `build_image` always builds the image and saves `image.tar` as a short-lived artifact for scanning. `publish_image` loads that artifact, authenticates with GitLab's predefined CI registry credentials, and pushes the commit-SHA tag; it is created only on the default branch. Publishing happens in the package stage before the later container scan, so a failing scan does not remove the already-pushed tag. This ordering is intentional for the current demo and can be tightened when the security-gate policy is designed. This setup still requires a runner that supports Docker-in-Docker. Scanner JSON and test reports are retained as CI artifacts. GitLab's built-in vulnerability dashboard/report presentation can depend on subscription tier; the scanners themselves run as regular CI jobs.
+On pushes to `main` and version tags, the workflow saves the built image as a short-lived artifact and publishes its commit-SHA tag to GitHub Container Registry (GHCR) in a separate job. Pull requests run the checks and build/scan the image without publishing it. Test and scanner reports, including the image SBOM, are uploaded as workflow artifacts. The manually triggered ZAP job scans a disposable instance of the demo app and uploads an HTML report.
+
 
 ## Scope and next steps
 
