@@ -109,7 +109,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD:/src" -w /src bridgecrew/checkov:3.4.15 checkov --directory . --framework dockerfile --quiet
+      - run: docker run --rm -v "$PWD:/src" -w /src bridgecrew/checkov:3.4.15 --directory . --framework dockerfile --quiet
 
   build-image:
     name: Build and scan container image
